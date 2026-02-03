@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h3 class="mb-3">
+    {% if restaurant %} 
+        <div class="d-flex align-items-center gap-2">
+    <a href="{% url 'restaurant_list' %}"
+       class="text-decoration-none text-white"
+       style="font-size:20px;">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+
+    <h2 class="mb-0 text-white"> Edit Restaurant </h2>
+    </div>
+    
+    
+    
+    {% else %}
+    <div class="d-flex align-items-center gap-2">
+    <a href="{% url 'restaurant_list' %}"
+       class="text-decoration-none text-white"
+       style="font-size:20px;">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+
+    <h2 class="mb-0 text-white"> Add Restaurant</h2>
+    </div>
+ {% endif %}
+</h3>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div class="mb-3">
+        <label>Name</label>
+        <input type="text" name="name" class="form-control"
+               value="{{ restaurant.name|default:'' }}" required>
+    </div>
+
+    <div class="mb-3">
+        <label>Address</label>
+        <textarea name="address" class="form-control" required>{{ restaurant.address|default:'' }}</textarea>
+    </div>
+
+    <div class="mb-3">
+        <label>Rating</label>
+        <select name="rating" class="form-control">
+            {% for i in "12345" %}
+            <option value="{{ forloop.counter }}"
+                {% if restaurant.rating == forloop.counter %}selected{% endif %}>
+                {{ forloop.counter }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>Image</label>
+        <input type="file" name="image" class="form-control">
+    </div>
+
+    <button class="btn btn-success">
+        {% if restaurant %} Update {% else %} Create {% endif %}
+    </button>
+
+</form>
+
+{% endblock %}

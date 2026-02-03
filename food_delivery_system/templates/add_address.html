@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h3>Add Address</h3>
+
+<form method="post" class="col-md-5">
+    {% csrf_token %}
+    <input class="form-control mb-2" name="house_name" placeholder="House / Flat Name" required>
+    <input class="form-control mb-2" name="street" placeholder="Street" required>
+    <input class="form-control mb-2" name="city" placeholder="City" required>
+    <input class="form-control mb-2" name="pincode" placeholder="Pincode" required>
+
+    <button class="btn btn-danger">Save Address</button>
+</form>
+
+{% endblock %}

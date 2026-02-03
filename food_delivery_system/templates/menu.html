@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4  bg-dark text-light">
+
+    <!-- ⬅ Back Arrow -->
+<div class="d-flex align-items-center gap-2">
+    <a href="{% url 'restaurant_list' %}"
+       class="text-decoration-none text-white"
+       style="font-size:20px;">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+
+    <h2 class="mb-0 text-white">Menu</h2>
+</div>
+
+    {% if user.is_staff %}
+    <a href="{% url 'add_menu_item' restaurant.id %}"
+       class="btn btn-success btn-sm">
+        <i class="bi bi-plus-circle"></i> Add Food
+    </a>
+    {% endif %}
+
+</div>
+
+
+<div class="row">
+    {% for item in menu_items %}
+    <div class="col-md-4 mb-4">
+        <div class="card h-100 shadow-sm">
+
+            {% if item.image %}
+            <img src="{{ item.image.url }}"
+                 class="card-img-top"
+                 style="height:200px; object-fit:cover;">
+            {% endif %}
+
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title">{{ item.name }}</h5>
+
+                {% if item.description %}
+                <p class="text-muted small">{{ item.description }}</p>
+                {% endif %}
+
+                <p class="fw-bold mb-3">₹{{ item.price }}</p>
+
+                <div class="mt-auto d-flex justify-content-between align-items-center">
+                    <a href="{% url 'add_to_cart' item.id %}"
+                       class="btn btn-sm btn-success">
+                        Add to Cart
+                    </a>
+
+                    {% if user.is_staff %}
+                    <div>
+                        <a href="{% url 'edit_menu_item' item.id %}"
+                           class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-pencil-square"></i>
+                        </a>
+
+                        <form method="post" action="{% url 'delete_menu_item' item.id %}"
+                              style="display:inline;">
+                            {% csrf_token %}
+                            <button class="btn btn-outline-danger btn-sm"
+                                    onclick="return confirm('Delete this item?');">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+    {% empty %}
+    <p>No menu items available.</p>
+    {% endfor %}
+</div>
+{% endblock %}

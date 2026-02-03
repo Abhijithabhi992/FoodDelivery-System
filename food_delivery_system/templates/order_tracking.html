@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="mt-3 mb-3 d-flex align-items-center gap-3">
+    <a href="{% url 'restaurant_list' %}"
+       class="btn btn-outline-light rounded-circle d-flex align-items-center justify-content-center"
+       style="width:44px; height:44px;">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+
+    <h3 class="mb-0 text-white">Live Order Tracking</h3>
+</div>
+
+<!-- 🗺️ Map -->
+<div id="map" style="height:400px; width:100%; border-radius:12px;"></div>
+
+{% if restaurant and restaurant.latitude and restaurant.longitude %}
+<script>
+    const REST_LAT = {{ restaurant.latitude }};
+    const REST_LNG = {{ restaurant.longitude }};
+</script>
+{% else %}
+<script>
+    const REST_LAT = null;
+    const REST_LNG = null;
+</script>
+{% endif %}
+
+<script>
+    let map;
+    let liveMarker = null;
+    let accuracyCircle = null;
+    let restaurantMarker = null;
+    let routingControl = null;   // ✅ ROUTE CONTROLLER
+
+    function initMap() {
+        map = L.map('map').setView([20.5937, 78.9629], 5);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        // 🍴 Restaurant marker
+        if (REST_LAT && REST_LNG) {
+            restaurantMarker = L.marker([REST_LAT, REST_LNG])
+                .addTo(map)
+                .bindPopup("🍴 Restaurant Location");
+        }
+
+        if (navigator.geolocation) {
+            navigator.geolocation.watchPosition(
+                updateLocation,
+                locationError,
+                {
+                    enableHighAccuracy: true,
+                    maximumAge: 0,
+                    timeout: 10000
+                }
+            );
+        }
+    }
+
+    function updateLocation(position) {
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+        const accuracy = position.coords.accuracy;
+
+        if (liveMarker) {
+            map.removeLayer(liveMarker);
+            map.removeLayer(accuracyCircle);
+        }
+
+        liveMarker = L.marker([lat, lng]).addTo(map)
+            .bindPopup("📍 Your Live Location");
+
+        accuracyCircle = L.circle([lat, lng], {
+            radius: accuracy,
+            color: '#0d6efd',
+            fillOpacity: 0.15
+        }).addTo(map);
+
+        map.setView([lat, lng], 16);
+
+        // 🧭 DRAW / UPDATE ROUTE
+        if (REST_LAT && REST_LNG) {
+
+            if (routingControl) {
+                map.removeControl(routingControl);
+            }
+
+            routingControl = L.Routing.control({
+                waypoints: [
+                    L.latLng(REST_LAT, REST_LNG),
+                    L.latLng(lat, lng)
+                ],
+                routeWhileDragging: false,
+                addWaypoints: false,
+                draggableWaypoints: false,
+                show: false,
+                lineOptions: {
+                    styles: [{ weight: 6, opacity: 0.8 }]
+                }
+            }).addTo(map);
+        }
+    }
+
+    function locationError() {
+        alert("Location permission denied. Enable GPS.");
+    }
+
+    document.addEventListener("DOMContentLoaded", initMap);
+</script>
+
+{% endblock %}

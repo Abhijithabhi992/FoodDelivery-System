@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h3 class="mb-3">My Profile</h3>
+
+<a href="{% url 'add_address' %}" class="btn btn-danger mb-3">
+    <i class="bi bi-plus-circle"></i> Add Address
+</a>
+
+<div class="row">
+    {% for addr in addresses %}
+        <div class="col-md-4">
+            <div class="card mb-3">
+<div class="card-body">
+    <strong>{{ addr.house_name }}</strong><br>
+    {{ addr.street }}<br>
+    {{ addr.city }} - {{ addr.pincode }}
+
+    <hr class="my-2">
+
+    <p class="mb-1"><strong>Phone:</strong> {{ request.user.userprofile.phone }}</p>
+    <p class="mb-2"><strong>Email:</strong> {{ request.user.email }}</p>
+
+    <a href="{% url 'edit_address' addr.id %}"
+       class="btn btn-sm btn-outline-primary">
+        <i class="bi bi-pencil-square"></i> Edit
+    </a>
+</div>
+
+            </div>
+        </div>
+    {% empty %}
+        <p>No address added yet.</p>
+    {% endfor %}
+</div>
+
+{% endblock %}

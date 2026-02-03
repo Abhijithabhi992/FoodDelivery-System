@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="container my-5 text-center">
+    <h3 class="mb-4">Complete Your Payment</h3>
+
+    <button id="rzp-button" class="btn btn-success btn-lg">
+        Pay ₹{{ order.total_amount }}
+    </button>
+</div>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+var options = {
+    "key": "{{ key }}",
+    "amount": "{{ razorpay_order.amount }}",
+    "currency": "INR",
+    "name": "Whizz Food Delivery",
+    "description": "Order Payment",
+    "order_id": "{{ razorpay_order.id }}",
+
+    "handler": function (response) {
+        // ✅ Redirect to backend after payment success
+        window.location.href = "{% url 'payment_success' %}";
+    },
+
+    "theme": {
+        "color": "#dc3545"
+    }
+};
+
+var rzp = new Razorpay(options);
+
+document.getElementById("rzp-button").onclick = function (e) {
+    rzp.open();
+    e.preventDefault();
+};
+</script>
+
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3>Restaurants</h3>
+
+    {% if user.is_staff %}
+    <!-- ADMIN ACTIONS -->
+    <div>
+        <a href="{% url 'add_restaurant' %}" class="btn btn-success btn-sm me-2">
+            <i class="bi bi-plus-circle"></i> Add Restaurant
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="row">
+    {% for r in restaurants %}
+    <div class="col-md-4 mb-4">
+
+        <div class="card h-100 shadow-sm">
+
+            {% if r.image %}
+            <img src="{{ r.image.url }}" class="card-img-top"
+                 style="height:200px; object-fit:cover;">
+            {% else %}
+            <img src="https://via.placeholder.com/300x200" class="card-img-top">
+            {% endif %}
+
+            <div class="card-body ">
+                <h5 class="card-title">{{ r.name }}</h5>
+                <p class="card-text text-muted">{{ r.address }}</p>
+
+                <!-- ⭐ Rating -->
+                <p>
+                {% for i in "12345" %}
+                    {% if forloop.counter <= r.rating %}
+                        ⭐
+                    {% else %}
+                        ☆
+                    {% endif %}
+                {% endfor %}
+                </p>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <a href="{% url 'menu' r.id %}" class="btn btn-danger btn-sm">
+                        View Menu
+                    </a>
+
+                    {% if user.is_staff %}
+                    <!-- ADMIN EDIT / DELETE -->
+                    <div>
+                        <a href="{% url 'edit_restaurant' r.id %}"
+                           class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-pencil-square"></i>
+                        </a>
+
+                    <form method="post" action="{% url 'delete_restaurant' r.id %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button class="btn btn-outline-danger btn-sm"
+                                onclick="return confirm('Are you sure?');">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </form>
+
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+    {% empty %}
+    <p>No restaurants available.</p>
+
+    {% endfor %}
+</div>
+    
+    {% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                
+                
+
+                <h4 class="mb-4 text-center">
+                    <i class="bi bi-pencil-square me-2"></i>
+                    Edit Profile
+                </h4>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    <!-- Username (Read Only) -->
+                <div class="mb-3">
+                    <label class="form-label">Username</label>
+                    <input type="text"
+                        name="username"
+                        class="form-control"
+                        value="{{ request.user.username }}"
+                        required>
+                </div>
+                    <!-- Email -->
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email"
+                               name="email"
+                               class="form-control"
+                               value="{{ request.user.email }}"
+                               placeholder="Enter email">
+                    </div>
+
+                    <!-- Phone Number -->
+                    <div class="mb-3">
+                        <label class="form-label">Phone Number</label>
+                        <input type="text"
+                               name="phone"
+                               class="form-control"
+                               value="{{ request.user.userprofile.phone }}"
+                               placeholder="Enter phone number">
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'profile' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Back
+                        </a>
+
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-check-circle"></i> Save Changes
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
